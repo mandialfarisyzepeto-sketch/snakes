@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1e3c72">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<title>🐍 Ular Pintar Olahraga - Layar Terkunci</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', 'Comic Sans MS', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* 🔒 KUNCI TOTAL: no-scroll, no-zoom, no-bounce, no-pull-refresh */
+  html, body {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+    overscroll-behavior-y: none;
+    touch-action: none;
+    -ms-touch-action: none;
+    -webkit-overflow-scrolling: auto;
+  }
+
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(-45deg, #1e3c72, #2a5298, #6a11cb, #2575fc);
+    background-size: 400% 400%;
+    animation: gradientBG 15s ease infinite;
+    padding: 8px;
+  }
+
+  @keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .container {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 20px;
+    padding: 12px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    max-width: 640px;
+    width: 100%;
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    animation: popIn 0.7s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+    overflow: hidden;
+    touch-action: none;
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0.5); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  h1 {
+    font-size: 1.3em;
+    background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb, #1dd1a1);
+    background-size: 300% 300%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: rainbowText 4s linear infinite;
+    margin-bottom: 6px;
+    letter-spacing: 0.5px;
+  }
+
+  @keyframes rainbowText {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 300% 50%; }
+  }
+
+  .scoreboard {
+    display: flex;
+    justify-content: space-around;
+    margin-bottom: 8px;
+    gap: 5px;
+    flex-wrap: nowrap;
+  }
+
+  .score-box {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    padding: 6px 8px;
+    border-radius: 12px;
+    font-weight: bold;
+    font-size: 0.78em;
+    box-shadow: 0 4px 10px rgba(102, 126, 234, 0.5);
+    animation: pulse 2s ease-in-out infinite;
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .score-box.gold {
+    background: linear-gradient(135deg, #f7971e, #ffd200);
+    color: #333;
+    box-shadow: 0 4px 10px rgba(247, 151, 30, 0.5);
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+  }
+
+  .canvas-wrapper {
+    position: relative;
+    display: block;
+    border-radius: 16px;
+    padding: 5px;
+    background: linear-gradient(135deg, #48dbfb, #1dd1a1, #feca57, #ff6b6b);
+    background-size: 300% 300%;
+    animation: borderGlow 3s ease infinite;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    touch-action: none;
+    -ms-touch-action: none;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    overflow: hidden;
+  }
+
+  @keyframes borderGlow {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  canvas {
+    display: block;
+    border-radius: 12px;
+    background: #f0f9ff;
+    width: 100%;
+    height: auto;
+    touch-action: none;
+    -ms-touch-action: none;
+    -webkit-user-drag: none;
+    pointer-events: auto;
+  }
+
+  .overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.8);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    padding: 12px;
+    text-align: center;
+    z-index: 10;
+    backdrop-filter: blur(4px);
+    animation: fadeIn 0.3s ease;
+    overflow: hidden;
+    touch-action: none;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .overlay.hidden { display: none; }
+
+  .overlay h2 {
+    font-size: 1.2em;
+    margin-bottom: 8px;
+    color: #feca57;
+    text-shadow: 2px 2px 8px rgba(0,0,0,0.5);
+  }
+
+  .overlay p {
+    font-size: 0.82em;
+    margin-bottom: 8px;
+    line-height: 1.4;
+  }
+
+  .overlay .question-text {
+    background: rgba(255,255,255,0.15);
+    padding: 10px;
+    border-radius: 10px;
+    border-left: 4px solid #feca57;
+    text-align: left;
+    width: 100%;
+    margin-bottom: 10px;
+    font-size: 0.85em;
+  }
+
+  .question-counter {
+    font-size: 0.65em;
+    color: #feca57;
+    margin-top: 5px;
+    font-style: italic;
+  }
+
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    width: 100%;
+    margin-bottom: 6px;
+  }
+
+  .option-btn {
+    padding: 9px;
+    border: none;
+    border-radius: 9px;
+    background: white;
+    color: #333;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 0.75em;
+    touch-action: manipulation;
+  }
+
+  .option-btn:active { transform: scale(0.95); }
+  .option-btn.correct { background: #1dd1a1 !important; color: white; }
+  .option-btn.wrong { background: #ff6b6b !important; color: white; }
+
+  .btn {
+    padding: 10px 26px;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    font-size: 0.95em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 5px 18px rgba(102, 126, 234, 0.4);
+    margin-top: 8px;
+    touch-action: manipulation;
+  }
+
+  .btn:active { transform: scale(0.93); }
+
+  .btn.restart {
+    background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+    box-shadow: 0 5px 18px rgba(255, 107, 107, 0.4);
+  }
+
+  /* 📱 Tombol arah untuk HP */
+  .mobile-controls {
+    display: none;
+    margin-top: 8px;
+    grid-template-columns: repeat(3, 54px);
+    grid-template-rows: repeat(3, 54px);
+    gap: 5px;
+    justify-content: center;
+    touch-action: none;
+    align-self: center;
+  }
+
+  .dpad {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 1.3em;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    touch-action: manipulation;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  .dpad:active {
+    transform: scale(0.88);
+    background: linear-gradient(135deg, #feca57, #ff9f43);
+  }
+
+  .dpad.empty { visibility: hidden; }
+
+  @media (hover: none) and (pointer: coarse) {
+    .mobile-controls { display: grid; }
+    .controls-info { display: none; }
+  }
+
+  .controls-info {
+    margin-top: 6px;
+    font-size: 0.72em;
+    color: #555;
+  }
+
+  .controls-info kbd {
+    background: #333;
+    color: white;
+    padding: 2px 5px;
+    border-radius: 4px;
+    font-family: monospace;
+    margin: 0 1px;
+  }
+
+  .feedback {
+    font-size: 0.95em;
+    font-weight: bold;
+    margin: 6px 0;
+    min-height: 1.3em;
+  }
+
+  .feedback.correct { color: #1dd1a1; }
+  .feedback.wrong { color: #ff6b6b; }
+
+  @media (max-width: 520px) {
+    .container { padding: 10px; border-radius: 16px; }
+    h1 { font-size: 1.1em; }
+    .score-box { padding: 5px 6px; font-size: 0.7em; border-radius: 10px; }
+    .overlay h2 { font-size: 1.05em; }
+    .overlay p { font-size: 0.75em; }
+    .option-btn { padding: 8px; font-size: 0.7em; }
+    .mobile-controls {
+      grid-template-columns: repeat(3, 50px);
+      grid-template-rows: repeat(3, 50px);
+    }
+    .dpad { font-size: 1.2em; border-radius: 10px; }
+  }
+
+  @media (max-height: 620px) {
+    h1 { font-size: 1em; margin-bottom: 4px; }
+    .scoreboard { margin-bottom: 5px; }
+    .score-box { padding: 4px 6px; font-size: 0.68em; }
+    .mobile-controls {
+      grid-template-columns: repeat(3, 46px);
+      grid-template-rows: repeat(3, 46px);
+    }
+    .dpad { font-size: 1.1em; }
+  }
+</style>
+</head>
+<body>
+<div class="container" id="appContainer">
+  <h1>🐍 Ular Pintar Olahraga ⚽</h1>
+
+  <div class="scoreboard">
+    <div class="score-box">🍎 <span id="score">0</span></div>
+    <div class="score-box gold">✅ <span id="correct">0</span></div>
+    <div class="score-box">🏆 <span id="level">1</span></div>
+  </div>
+
+  <div class="canvas-wrapper" id="canvasWrapper">
+    <canvas id="gameCanvas" width="480" height="480"></canvas>
+
+    <div class="overlay" id="startOverlay">
+      <h2>🏅 Selamat Datang!</h2>
+      <p>Arahkan ular memakan buah.<br>Setiap buah berisi <b>soal olahraga</b>!<br>Jawab benar untuk dapat poin.</p>
+      <p style="font-size:0.75em; color:#feca57;">📚 Soal tidak berulang!</p>
+      <p style="font-size:0.75em; color:#48dbfb;">📱 Di HP: tombol arah di bawah atau geser di layar game</p>
+      <button class="btn" id="startBtn">🚀 Mulai Bermain</button>
+    </div>
+
+    <div class="overlay hidden" id="quizOverlay">
+      <h2>🧠 Soal Olahraga!</h2>
+      <div class="question-text" id="questionText"></div>
+      <div class="options" id="optionsContainer"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="question-counter" id="questionCounter"></div>
+    </div>
+
+    <div class="overlay hidden" id="gameOverOverlay">
+      <h2>💀 Game Over!</h2>
+      <p id="finalScore"></p>
+      <button class="btn restart" id="restartBtn">🔄 Main Lagi</button>
+    </div>
+  </div>
+
+  <div class="mobile-controls" id="mobileControls">
+    <button class="dpad empty"></button>
+    <button class="dpad" data-dir="up">⬆️</button>
+    <button class="dpad empty"></button>
+    <button class="dpad" data-dir="left">⬅️</button>
+    <button class="dpad empty"></button>
+    <button class="dpad" data-dir="right">➡️</button>
+    <button class="dpad empty"></button>
+    <button class="dpad" data-dir="down">⬇️</button>
+    <button class="dpad empty"></button>
+  </div>
+
+  <div class="controls-info">
+    Gunakan <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> atau <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>
+  </div>
+</div>
+
+<script>
+// ================= KONFIGURASI =================
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const GRID = 24;
+const COLS = canvas.width / GRID;
+const ROWS = canvas.height / GRID;
+
+// 🐢 KECEPATAN — 0.05 sel per frame (super lambat)
+const SPEED = 0.05;
+
+// ================= SOAL OLAHRAGA (40 SOAL) =================
+const QUESTIONS = [
+  { q: "Berapa jumlah pemain inti dalam satu tim sepak bola?", opts: ["9 orang", "10 orang", "11 orang", "12 orang"], a: 2 },
+  { q: "Olahraga bulu tangkis dimainkan menggunakan...", opts: ["Bola kasti", "Kok", "Bola basket", "Bola voli"], a: 1 },
+  { q: "Induk organisasi sepak bola Indonesia adalah...", opts: ["PSSI", "PBSI", "PERBASI", "PRSI"], a: 0 },
+  { q: "Berapa lama satu babak dalam pertandingan sepak bola?", opts: ["30 menit", "40 menit", "45 menit", "60 menit"], a: 2 },
+  { q: "Olahraga yang menggunakan raket dan bola kecil di lapangan hijau adalah...", opts: ["Tenis", "Basket", "Voli", "Renang"], a: 0 },
+  { q: "Berapa jumlah pemain inti dalam bola basket?", opts: ["5 orang", "6 orang", "7 orang", "8 orang"], a: 0 },
+  { q: "Gaya renang yang menyerupai gerakan katak disebut...", opts: ["Gaya bebas", "Gaya punggung", "Gaya dada", "Gaya kupu-kupu"], a: 2 },
+  { q: "Olahraga lari jarak pendek disebut juga...", opts: ["Maraton", "Sprint", "Jogging", "Estafet"], a: 1 },
+  { q: "Alat yang digunakan untuk bermain tenis meja adalah...", opts: ["Raket besar", "Bet", "Pemukul", "Stik"], a: 1 },
+  { q: "Bola voli dimainkan oleh berapa pemain inti setiap tim?", opts: ["5 orang", "6 orang", "7 orang", "8 orang"], a: 1 },
+  { q: "Cabang olahraga bela diri yang berasal dari Jepang adalah...", opts: ["Karate", "Taekwondo", "Pencak silat", "Muay Thai"], a: 0 },
+  { q: "Pencak silat merupakan olahraga bela diri dari...", opts: ["Malaysia", "Indonesia", "Thailand", "Filipina"], a: 1 },
+  { q: "Ukuran lapangan bulu tangkis untuk permainan tunggal adalah...", opts: ["Sama dengan ganda", "Lebih sempit dari ganda", "Lebih luas dari ganda", "Tidak diatur"], a: 1 },
+  { q: "Olahraga yang dilakukan di air adalah...", opts: ["Atletik", "Renang", "Senam", "Basket"], a: 1 },
+  { q: "Induk organisasi bulu tangkis Indonesia adalah...", opts: ["PSSI", "PBSI", "PERBASI", "PELTI"], a: 1 },
+  { q: "Dalam permainan sepak bola, pemain yang boleh memegang bola adalah...", opts: ["Striker", "Bek", "Kiper", "Gelandang"], a: 2 },
+  { q: "Lari maraton memiliki jarak sejauh...", opts: ["10 km", "21 km", "42,195 km", "50 km"], a: 2 },
+  { q: "Olahraga panahan menggunakan alat berupa...", opts: ["Senapan", "Busur dan anak panah", "Tombak", "Pedang"], a: 1 },
+  { q: "Berapa jumlah wasit utama dalam pertandingan sepak bola?", opts: ["1 orang", "2 orang", "3 orang", "4 orang"], a: 0 },
+  { q: "Senam yang diiringi musik dan gerakan ritmis disebut...", opts: ["Senam lantai", "Senam irama", "Senam artistik", "Senam aerobik"], a: 1 },
+  { q: "Olahraga tinju dilakukan di atas...", opts: ["Lapangan", "Ring", "Matras", "Gelanggang"], a: 1 },
+  { q: "Bola yang digunakan dalam permainan futsal berukuran...", opts: ["Lebih besar dari sepak bola", "Sama dengan sepak bola", "Lebih kecil dari sepak bola", "Lebih berat dari sepak bola"], a: 2 },
+  { q: "Cabang olahraga yang menggunakan sepeda disebut...", opts: ["Bersepeda", "Atletik", "Renang", "Anggar"], a: 0 },
+  { q: "Posisi pemain basket yang bertugas mencetak angka terbanyak biasanya adalah...", opts: ["Center", "Point guard", "Shooting guard", "Forward"], a: 2 },
+  { q: "Olimpiade modern pertama kali diadakan pada tahun...", opts: ["1896", "1900", "1888", "1920"], a: 0 },
+  { q: "Olahraga yang menggunakan shuttlecock dan net adalah...", opts: ["Tenis", "Bulu tangkis", "Voli", "Squash"], a: 1 },
+  { q: "Gerakan mengangkat beban dalam olahraga disebut...", opts: ["Push up", "Sit up", "Angkat besi", "Lompat tali"], a: 2 },
+  { q: "Pemain depan dalam sepak bola disebut...", opts: ["Kiper", "Bek", "Striker", "Gelandang"], a: 2 },
+  { q: "Alat yang digunakan untuk bermain golf adalah...", opts: ["Raket", "Bet", "Stik golf", "Pemukul"], a: 2 },
+  { q: "Berapa jumlah pemain dalam satu tim bola voli di lapangan?", opts: ["4 orang", "5 orang", "6 orang", "7 orang"], a: 2 },
+  { q: "Olahraga lempar lembing termasuk cabang...", opts: ["Senam", "Atletik", "Renang", "Bela diri"], a: 1 },
+  { q: "Berapa tinggi net dalam permainan bulu tangkis?", opts: ["1,55 meter", "1,65 meter", "1,75 meter", "2,00 meter"], a: 0 },
+  { q: "Olahraga skateboard dilakukan di atas...", opts: ["Air", "Papan beroda", "Es", "Rumput"], a: 1 },
+  { q: "Cabang olahraga yang menggunakan pedang disebut...", opts: ["Panahan", "Anggar", "Tinju", "Karate"], a: 1 },
+  { q: "Berapa jumlah pemain dalam satu tim futsal?", opts: ["4 orang", "5 orang", "6 orang", "7 orang"], a: 1 },
+  { q: "Olahraga yang memakai bola besar dan ring adalah...", opts: ["Sepak bola", "Bola basket", "Bulu tangkis", "Tenis meja"], a: 1 },
+  { q: "Istilah 'home run' terdapat dalam olahraga...", opts: ["Kasti", "Bisbol", "Sepak bola", "Voli"], a: 1 },
+  { q: "Olahraga dayung dilakukan di...", opts: ["Udara", "Air", "Darat", "Es"], a: 1 },
+  { q: "Berapa jumlah pemain inti dalam permainan kasti setiap tim?", opts: ["10 orang", "11 orang", "12 orang", "13 orang"], a: 2 },
+  { q: "Olahraga yang menggunakan raket dan bola kuning di lapangan adalah...", opts: ["Tenis", "Bulu tangkis", "Tenis meja", "Squash"], a: 0 }
+];
+
+// ================= STATE =================
+let snake, direction, nextDirection, food, score, correctCount, level;
+let isPaused, gameOver, currentQuestion, answered;
+let particles = [];
+let eatAnimations = [];
+let foodPulse = 0;
+let snakeHue = 0;
+let gameStarted = false;
+let snakeRender = [];
+let moveAccumulator = 0;
+let questionPool = [], usedQuestions = [], totalQuestionsShown = 0;
+
+// ================= INIT =================
+function initGame() {
+  snake = [{ x: 10, y: 12 }, { x: 9, y: 12 }, { x: 8, y: 12 }];
+  direction = { x: 1, y: 0 };
+  nextDirection = { x: 1, y: 0 };
+  score = 0; correctCount = 0; level = 1;
+  gameOver = false; isPaused = false; answered = false;
+  particles = []; eatAnimations = [];
+  foodPulse = 0; snakeHue = 0; moveAccumulator = 0;
+  snakeRender = snake.map(s => ({ x: s.x, y: s.y }));
+  resetQuestionPool();
+  updateUI();
+  placeFood();
+}
+
+function resetQuestionPool() {
+  questionPool = QUESTIONS.map((q, i) => ({ ...q, originalIndex: i }));
+  shuffleArray(questionPool);
+  usedQuestions = [];
+  totalQuestionsShown = 0;
+}
+
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function getNextQuestion() {
+  if (questionPool.length === 0) resetQuestionPool();
+  const q = questionPool.pop();
+  usedQuestions.push(q);
+  totalQuestionsShown++;
+  return q;
+}
+
+function updateUI() {
+  document.getElementById('score').textContent = score;
+  document.getElementById('correct').textContent = correctCount;
+  document.getElementById('level').textContent = level;
+}
+
+function placeFood() {
+  let newFood, attempts = 0;
+  do {
+    newFood = {
+      x: Math.floor(Math.random() * COLS),
+      y: Math.floor(Math.random() * ROWS),
+      emoji: ["⚽","🏀","🎾","🏐","🏈","🏓","🏸","🥊","🏆","🎯"][Math.floor(Math.random()*10)],
+      question: getNextQuestion()
+    };
+    attempts++;
+  } while (snake.some(s => s.x === newFood.x && s.y === newFood.y) && attempts < 200);
+  food = newFood;
+}
+
+// ================= GAMBAR =================
+function draw() {
+  for (let y = 0; y < ROWS; y++) {
+    for (let x = 0; x < COLS; x++) {
+      ctx.fillStyle = (x + y) % 2 === 0 ? '#e8f5ff' : '#d4ecff';
+      ctx.fillRect(x * GRID, y * GRID, GRID, GRID);
+    }
+  }
+
+  if (food) {
+    const pulse = 1 + Math.sin(foodPulse) * 0.15;
+    const fx = food.x * GRID + GRID / 2;
+    const fy = food.y * GRID + GRID / 2;
+    const size = GRID * 0.85 * pulse;
+    const grad = ctx.createRadialGradient(fx, fy, 0, fx, fy, size);
+    grad.addColorStop(0, 'rgba(255, 200, 0, 0.8)');
+    grad.addColorStop(1, 'rgba(255, 200, 0, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(fx, fy, size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.font = `${size}px serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(food.emoji, fx, fy + 2);
+  }
+
+  snake.forEach((seg, i) => {
+    const r = snakeRender[i] || { x: seg.x, y: seg.y };
+    const rx = r.x * GRID, ry = r.y * GRID;
+    const isHead = i === 0;
+    const ratio = i / snake.length;
+
+    if (isHead) {
+      const hg = ctx.createRadialGradient(rx + GRID/2, ry + GRID/2, 2, rx + GRID/2, ry + GRID/2, GRID);
+      hg.addColorStop(0, '#00e676');
+      hg.addColorStop(1, '#00b248');
+      ctx.fillStyle = hg;
+      ctx.shadowColor = 'rgba(0, 230, 118, 0.7)';
+      ctx.shadowBlur = 15;
+    } else {
+      const hue = (snakeHue + i * 15) % 360;
+      ctx.fillStyle = `hsl(${hue}, 70%, ${45 + ratio * 15}%)`;
+      ctx.shadowColor = `hsla(${hue}, 70%, 50%, 0.5)`;
+      ctx.shadowBlur = 5;
+    }
+
+    ctx.beginPath();
+    const pad = isHead ? 1 : 2;
+    roundRect(ctx, rx + pad, ry + pad, GRID - pad*2, GRID - pad*2, isHead ? 8 : 6);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    if (isHead) {
+      ctx.fillStyle = 'white';
+      const eyeSize = GRID * 0.22;
+      const dx = direction.x * 3, dy = direction.y * 3;
+      if (direction.x !== 0) {
+        ctx.beginPath();
+        ctx.arc(rx + GRID/2 + dx - (direction.x > 0 ? -GRID*0.18 : GRID*0.18), ry + GRID*0.3, eyeSize, 0, Math.PI*2);
+        ctx.arc(rx + GRID/2 + dx - (direction.x > 0 ? -GRID*0.18 : GRID*0.18), ry + GRID*0.7, eyeSize, 0, Math.PI*2);
+        ctx.fill();
+        ctx.fillStyle = '#333';
+        ctx.beginPath();
+        ctx.arc(rx + GRID/2 + dx*1.3, ry + GRID*0.3, eyeSize*0.5, 0, Math.PI*2);
+        ctx.arc(rx + GRID/2 + dx*1.3, ry + GRID*0.7, eyeSize*0.5, 0, Math.PI*2);
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.arc(rx + GRID*0.3, ry + GRID/2 + dy - (direction.y > 0 ? -GRID*0.18 : GRID*0.18), eyeSize, 0, Math.PI*2);
+        ctx.arc(rx + GRID*0.7, ry + GRID/2 + dy - (direction.y > 0 ? -GRID*0.18 : GRID*0.18), eyeSize, 0, Math.PI*2);
+        ctx.fill();
+        ctx.fillStyle = '#333';
+        ctx.beginPath();
+        ctx.arc(rx + GRID*0.3, ry + GRID/2 + dy*1.3, eyeSize*0.5, 0, Math.PI*2);
+        ctx.arc(rx + GRID*0.7, ry + GRID/2 + dy*1.3, eyeSize*0.5, 0, Math.PI*2);
+        ctx.fill();
+      }
+    }
+  });
+
+  eatAnimations.forEach(anim => {
+    const progress = anim.life / anim.maxLife;
+    ctx.globalAlpha = progress;
+    ctx.font = `${GRID * (1 + (1-progress) * 2)}px serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = anim.color;
+    ctx.fillText(anim.emoji, anim.x, anim.y - (1-progress) * 30);
+    ctx.globalAlpha = 1;
+  });
+
+  particles.forEach(p => {
+    ctx.globalAlpha = p.life / p.maxLife;
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size * (p.life / p.maxLife), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  });
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+// ================= UPDATE =================
+function update() {
+  if (gameOver || isPaused || !gameStarted) return;
+  const prevPositions = snake.map(s => ({ x: s.x, y: s.y }));
+  moveAccumulator += SPEED;
+  if (moveAccumulator >= 1) {
+    moveAccumulator -= 1;
+    stepSnake();
+  }
+  const t = Math.min(moveAccumulator, 1);
+  for (let i = 0; i < snake.length; i++) {
+    const prev = prevPositions[i] || snake[i];
+    const cur = snake[i];
+    if (!snakeRender[i]) snakeRender[i] = { x: cur.x, y: cur.y };
+    snakeRender[i].x = prev.x + (cur.x - prev.x) * t;
+    snakeRender[i].y = prev.y + (cur.y - prev.y) * t;
+  }
+}
+
+function stepSnake() {
+  // 🔑 Terapkan arah baru HANYA jika bukan berlawanan 180°
+  // Ini mencegah ular berbalik arah → tetap jalan lurus, bukan game over
+  if (nextDirection.x !== -direction.x || nextDirection.y !== -direction.y) {
+    direction = { ...nextDirection };
+  }
+
+  const head = { x: snake[0].x + direction.x, y: snake[0].y + direction.y };
+
+  // Cek tabrakan dinding (tetap game over)
+  if (head.x < 0 || head.x >= COLS || head.y < 0 || head.y >= ROWS) {
+    endGame();
+    return;
+  }
+
+  // Cek tabrakan diri sendiri (tetap game over)
+  if (snake.some(s => s.x === head.x && s.y === head.y)) {
+    endGame();
+    return;
+  }
+
+  snake.unshift(head);
+  if (head.x === food.x && head.y === food.y) onEatFood();
+  else snake.pop();
+}
+
+function onEatFood() {
+  score++; updateUI(); foodPulse = 0;
+  const fx = food.x * GRID + GRID/2;
+  const fy = food.y * GRID + GRID/2;
+  eatAnimations.push({ x: fx, y: fy, emoji: food.emoji, life: 30, maxLife: 30, color: 'rgba(255, 200, 0, 1)' });
+
+  for (let i = 0; i < 8; i++) {
+    const angle = (Math.PI * 2 * i) / 8;
+    particles.push({
+      x: fx, y: fy,
+      vx: Math.cos(angle) * 3,
+      vy: Math.sin(angle) * 3,
+      size: 4, life: 30, maxLife: 30,
+      color: ['#ff6b6b','#feca57','#48dbfb','#1dd1a1','#ff9ff3'][Math.floor(Math.random()*5)]
+    });
+  }
+
+  showQuestion(food.question);
+  placeFood();
+}
+
+// ================= SOAL =================
+function showQuestion(q) {
+  isPaused = true;
+  currentQuestion = q;
+  answered = false;
+
+  document.getElementById('quizOverlay').classList.remove('hidden');
+  document.getElementById('questionText').textContent = "❓ " + q.q;
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('questionCounter').textContent =
+    `📚 Soal ke-${totalQuestionsShown} dari ${QUESTIONS.length} • ${questionPool.length} tersisa`;
+
+  const container = document.getElementById('optionsContainer');
+  container.innerHTML = '';
+  const letters = ['A', 'B', 'C', 'D'];
+
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = `${letters[i]}. ${opt}`;
+    btn.onclick = () => answerQuestion(i, btn);
+    container.appendChild(btn);
+  });
+}
+
+function answerQuestion(index, btn) {
+  if (answered) return;
+  answered = true;
+
+  const isCorrect = index === currentQuestion.a;
+  const feedback = document.getElementById('feedback');
+
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedback.textContent = '🎉 Benar! Hebat!';
+    feedback.className = 'feedback correct';
+    correctCount++;
+    score += 2;
+    updateUI();
+
+    for (let i = 0; i < 15; i++) {
+      particles.push({
+        x: canvas.width / 2, y: canvas.height / 2,
+        vx: (Math.random() - 0.5) * 10,
+        vy: (Math.random() - 0.5) * 10,
+        size: 5, life: 40, maxLife: 40,
+        color: ['#1dd1a1','#feca57','#48dbfb','#ff6b6b'][Math.floor(Math.random()*4)]
+      });
+    }
+  } else {
+    btn.classList.add('wrong');
+    feedback.textContent = '❌ Salah. Jawaban benar: ' + currentQuestion.opts[currentQuestion.a];
+    feedback.className = 'feedback wrong';
+    const buttons = document.querySelectorAll('.option-btn');
+    buttons[currentQuestion.a].classList.add('correct');
+  }
+
+  setTimeout(() => {
+    document.getElementById('quizOverlay').classList.add('hidden');
+    isPaused = false;
+    level = 1 + Math.floor(score / 5);
+    updateUI();
+  }, 1800);
+}
+
+// ================= GAME OVER =================
+function endGame() {
+  gameOver = true;
+  isPaused = true;
+  document.getElementById('gameOverOverlay').classList.remove('hidden');
+  document.getElementById('finalScore').innerHTML =
+    `⚽ Buah dimakan: <b>${score}</b><br>` +
+    `✅ Jawaban benar: <b>${correctCount}</b><br>` +
+    `🏆 Level akhir: <b>${level}</b><br>` +
+    `📚 Total soal dijawab: <b>${totalQuestionsShown}</b>`;
+}
+
+// ================= LOOP =================
+function gameLoop() {
+  update();
+  draw();
+  requestAnimationFrame(gameLoop);
+}
+
+// ================= INPUT — SEMUA DIKUNCI ANTI 180° =================
+const keyMap = {
+  ArrowUp:    { x: 0, y: -1 }, w: { x: 0, y: -1 }, W: { x: 0, y: -1 },
+  ArrowDown:  { x: 0, y: 1 },  s: { x: 0, y: 1 },  S: { x: 0, y: 1 },
+  ArrowLeft:  { x: -1, y: 0 }, a: { x: -1, y: 0 }, A: { x: -1, y: 0 },
+  ArrowRight: { x: 1, y: 0 },  d: { x: 1, y: 0 },  D: { x: 1, y: 0 }
+};
+
+// Fungsi bantu: cek apakah arah baru berlawanan 180° dengan arah saat ini
+function isOpposite(newDir) {
+  return newDir.x === -direction.x && newDir.y === -direction.y;
+}
+
+// Keyboard
+document.addEventListener('keydown', (e) => {
+  const newDir = keyMap[e.key];
+  if (newDir) {
+    e.preventDefault();
+    if (!isOpposite(newDir)) {
+      nextDirection = newDir;   // hanya set jika bukan 180°
+    }
+    // Jika berlawanan → abaikan, ular tetap lurus (TIDAK game over)
+  }
+});
+
+// Swipe di canvas
+let touchStartX = 0, touchStartY = 0;
+canvas.addEventListener('touchstart', e => {
+  touchStartX = e.touches[0].clientX;
+  touchStartY = e.touches[0].clientY;
+}, { passive: true });
+
+canvas.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  const dy = e.changedTouches[0].clientY - touchStartY;
+  if (Math.abs(dx) < 20 && Math.abs(dy) < 20) return; // geser terlalu kecil
+
+  let newDir;
+  if (Math.abs(dx) > Math.abs(dy)) {
+    newDir = dx > 0 ? { x: 1, y: 0 } : { x: -1, y: 0 };
+  } else {
+    newDir = dy > 0 ? { x: 0, y: 1 } : { x: 0, y: -1 };
+  }
+
+  // ⚠️ Kunci: jika arah berlawanan 180°, ABAIKAN — ular tetap jalan lurus
+  if (!isOpposite(newDir)) {
+    nextDirection = newDir;
+  }
+}, { passive: true });
+
+// Tombol dpad untuk HP
+document.querySelectorAll('.dpad[data-dir]').forEach(btn => {
+  const dir = btn.dataset.dir;
+  const dirMap = {
+    up:    { x: 0, y: -1 },
+    down:  { x: 0, y: 1 },
+    left:  { x: -1, y: 0 },
+    right: { x: 1, y: 0 }
+  };
+  const newDir = dirMap[dir];
+  const handler = (e) => {
+    e.preventDefault();
+    // ⚠️ Kunci: abaikan arah berlawanan 180°
+    if (!isOpposite(newDir)) {
+      nextDirection = { ...newDir };
+    }
+  };
+  btn.addEventListener('touchstart', handler, { passive: false });
+  btn.addEventListener('click', handler);
+});
+
+// ================= ANIMASI EFEK =================
+function animateEffects() {
+  foodPulse += 0.15;
+  snakeHue = (snakeHue + 1) % 360;
+  eatAnimations = eatAnimations.filter(a => a.life > 0);
+  eatAnimations.forEach(a => a.life--);
+  particles = particles.filter(p => p.life > 0);
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy; p.vy += 0.1; p.life--;
+  });
+  requestAnimationFrame(animateEffects);
+}
+
+// ================= START / RESTART =================
+document.getElementById('startBtn').addEventListener('click', () => {
+  document.getElementById('startOverlay').classList.add('hidden');
+  initGame();
+  gameStarted = true;
+});
+
+document.getElementById('restartBtn').addEventListener('click', () => {
+  document.getElementById('gameOverOverlay').classList.add('hidden');
+  initGame();
+  gameStarted = true;
+});
+
+// ================= CEGAH GESTURE ZOOM & SCROLL DI SELURUH HALAMAN =================
+document.addEventListener('touchmove', (e) => {
+  // Cegah scroll/pull-refresh di luar canvas
+  if (e.cancelable) e.preventDefault();
+}, { passive: false });
+
+// Cegah pinch-zoom (2 jari)
+document.addEventListener('gesturestart', (e) => e.preventDefault());
+document.addEventListener('gesturechange', (e) => e.preventDefault());
+document.addEventListener('gestureend', (e) => e.preventDefault());
+
+// Cegah double-tap zoom
+let lastTouchEnd = 0;
+document.addEventListener('touchend', (e) => {
+  const now = Date.now();
+  if (now - lastTouchEnd <= 300) {
+    e.preventDefault();
+  }
+  lastTouchEnd = now;
+}, false);
+
+// Cegah klik kanan / long press context menu
+document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+// Cegah refresh via Ctrl+R tidak perlu — biarkan normal di desktop
+
+// ================= BOOT =================
+initGame();
+gameLoop();
+animateEffects();
+</script>
+</body>
+</html>
